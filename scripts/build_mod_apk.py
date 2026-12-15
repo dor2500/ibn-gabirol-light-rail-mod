@@ -98,8 +98,38 @@ def patch_arsc_app_name(arsc_data, target_str="Subway Surf", new_str=NEW_APP_NAM
 def patch_theme_bundle(bundle_bytes, sign_512, sign_1024, skybox_img):
     env = UnityPy.load(bundle_bytes)
     modified = False
+
+    # Collect passenger tram meshes (train_sub_LOD0/1) to replace freight/cargo boxcars
+    donor_meshes = {}
     for obj in env.objects:
-        if obj.type.name == "Texture2D":
+        if obj.type.name == "Mesh":
+            t = obj.read_typetree()
+            if t["m_Name"] in ("train_sub_LOD0", "train_sub_LOD1", "train_standard_LOD0", "train_standard_LOD1"):
+                donor_meshes[t["m_Name"]] = t
+
+    for obj in env.objects:
+        if obj.type.name == "Mesh":
+            t = obj.read_typetree()
+            n = t["m_Name"]
+            donor_key = None
+            if n in ("train_freight_LOD0", "train_cargo01_LOD0", "train_cargo02_LOD0") and "train_sub_LOD0" in donor_meshes:
+                donor_key = "train_sub_LOD0"
+            elif n in ("train_freight_LOD1", "train_cargo01_LOD1", "train_cargo02_LOD1") and "train_sub_LOD1" in donor_meshes:
+                donor_key = "train_sub_LOD1"
+            if donor_key:
+                donor = donor_meshes[donor_key]
+                for field in ("m_SubMeshes", "m_Shapes", "m_BindPose", "m_BoneNameHashes", "m_RootBoneNameHash",
+                              "m_MeshCompression", "m_IsReadable", "m_KeepVertices", "m_KeepIndices",
+                              "m_IndexFormat", "m_IndexBuffer", "m_VertexData", "m_CompressedMesh",
+                              "m_LocalAABB", "m_MeshUsageFlags", "m_BakedConvexCollisionMesh",
+                              "m_BakedTriangleCollisionMesh", "m_MeshMetrics[0]", "m_MeshMetrics[1]", "m_StreamData"):
+                    if field in donor:
+                        t[field] = donor[field]
+                obj.save_typetree(t)
+                modified = True
+                print(f"  Replaced cargo mesh {n} -> {donor_key} (passenger light rail)")
+
+        elif obj.type.name == "Texture2D":
             d = obj.read()
             name = d.m_Name
             if name.endswith("_train_start"):
@@ -134,6 +164,16 @@ def patch_theme_bundle(bundle_bytes, sign_512, sign_1024, skybox_img):
                 d.save()
                 modified = True
                 print(f"  Patched Tel Aviv Inspector {name}")
+            elif name.endswith("_train_window_lit"):
+                d.image = Image.new("RGBA", (d.m_Width, d.m_Height), (110, 215, 245, 255))
+                d.save()
+                modified = True
+                print(f"  Patched Light Rail Window Lit {name}")
+            elif name.endswith("_train_window_dark"):
+                d.image = Image.new("RGBA", (d.m_Width, d.m_Height), (32, 62, 92, 255))
+                d.save()
+                modified = True
+                print(f"  Patched Light Rail Window Dark {name}")
     if modified:
         return env.file.save(packer="lz4")
     return bundle_bytes
