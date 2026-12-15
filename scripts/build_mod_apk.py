@@ -1,6 +1,10 @@
 import os, struct, zipfile, UnityPy
 from PIL import Image
-from build_textures import make_station_sign, reskin_environment, make_tel_aviv_skybox, reskin_tel_aviv_fence, reskin_tel_aviv_inspector
+from build_textures import (
+    make_station_sign, reskin_environment, make_tel_aviv_skybox,
+    reskin_tel_aviv_fence, reskin_tel_aviv_inspector,
+    make_florentin_graffiti, badge_app_icon
+)
 
 BASE_APK = r"C:\Users\Dorp\Desktop\com.kiloo.subwaysurf_3.73.0-99100_2arch_b1dfeca6e5db362ecbd669c0ca84afc1_apkmirror.com\base.apk"
 ARM64_APK = r"C:\Users\Dorp\Desktop\com.kiloo.subwaysurf_3.73.0-99100_2arch_b1dfeca6e5db362ecbd669c0ca84afc1_apkmirror.com\split_config.arm64_v8a.apk"
@@ -211,6 +215,11 @@ def main():
         "assets/aa/Android/3.73.0/themes-builtin_assets_cosmiccrossroads_config_",
     )
 
+    graffiti_bundles = {
+        "assets/aa/Android/3.73.0/sprites-builtin_assets_img_graffitti_texture_01_4a45a67ebaa394db46f82ca1406359b7.bundle": 1,
+        "assets/aa/Android/3.73.0/sprites-builtin_assets_img_graffitti_texture_02_a35f0b6030f3e560948c607507b617d6.bundle": 2,
+    }
+
     with zipfile.ZipFile(BASE_APK, "r") as z_base, \
          zipfile.ZipFile(ARM64_APK, "r") as z_arm, \
          zipfile.ZipFile(UNALIGNED_APK, "w") as z_out:
@@ -226,6 +235,19 @@ def main():
             elif fn == "resources.arsc":
                 data = patch_arsc_app_name(data)
                 z_out.writestr(fn, data, compress_type=zipfile.ZIP_STORED)
+            elif fn.startswith("res/mipmap-") and fn.endswith(".png") and "ic_launcher" in fn:
+                data = badge_app_icon(data)
+                z_out.writestr(fn, data, compress_type=info.compress_type)
+            elif fn in graffiti_bundles:
+                env = UnityPy.load(data)
+                for obj in env.objects:
+                    if obj.type.name == "Texture2D":
+                        d = obj.read()
+                        d.image = make_florentin_graffiti(d.m_Width, d.m_Height, graffiti_bundles[fn])
+                        d.save()
+                        print(f"  Patched South TLV Graffiti {d.m_Name}")
+                data = env.file.save(packer="lz4")
+                z_out.writestr(fn, data, compress_type=info.compress_type)
             elif fn.startswith(theme_prefixes) and fn.endswith(".bundle"):
                 print("Patching bundle:", fn.rsplit("/", 1)[-1])
                 data = patch_theme_bundle(data, sign_512, sign_1024, skybox_img)

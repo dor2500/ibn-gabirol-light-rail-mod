@@ -11,40 +11,68 @@ def make_station_sign(size=512):
     draw = ImageDraw.Draw(img)
     s = size / 512.0
 
-    margin_x = int(28 * s)
-    top_y = int(110 * s)
-    bot_y = int(420 * s)
+    margin_x = int(24 * s)
+    top_y = int(105 * s)
+    bot_y = int(425 * s)
     radius = int(32 * s)
 
     draw.rounded_rectangle(
         [margin_x + int(6*s), top_y + int(8*s), size - margin_x + int(6*s), bot_y + int(8*s)],
-        radius=radius, fill=(10, 18, 32, 200)
+        radius=radius, fill=(10, 18, 32, 210)
     )
     draw.rounded_rectangle(
         [margin_x, top_y, size - margin_x, bot_y],
-        radius=radius, fill=(18, 34, 64, 255), outline=(235, 242, 250, 255), width=max(2, int(6*s))
+        radius=radius, fill=(18, 30, 58, 255), outline=(240, 245, 252, 255), width=max(2, int(6*s))
     )
 
-    bar_h = int(64 * s)
+    # Split Dankal Green & Red top header bar
+    bar_h = int(60 * s)
     draw.rounded_rectangle(
         [margin_x + int(10*s), top_y + int(10*s), size - margin_x - int(10*s), top_y + int(10*s) + bar_h],
-        radius=int(20 * s), fill=(0, 158, 96, 255)
+        radius=int(18 * s), fill=(0, 158, 96, 255)
     )
 
-    stripe_y = bot_y - int(28 * s)
-    draw.rectangle([margin_x + int(24*s), stripe_y, size//2 - int(4*s), stripe_y + int(10*s)], fill=(214, 40, 57, 255))
-    draw.rectangle([size//2 + int(4*s), stripe_y, size - margin_x - int(24*s), stripe_y + int(10*s)], fill=(138, 43, 226, 255))
+    # Bottom Red + Purple + Orange South TLV stripes
+    stripe_y = bot_y - int(26 * s)
+    w_inner = size - 2 * margin_x - int(48 * s)
+    x0 = margin_x + int(24 * s)
+    draw.rectangle([x0, stripe_y, x0 + w_inner // 3 - 4, stripe_y + int(10*s)], fill=(214, 40, 57, 255))
+    draw.rectangle([x0 + w_inner // 3 + 2, stripe_y, x0 + 2 * w_inner // 3 - 2, stripe_y + int(10*s)], fill=(255, 159, 28, 255))
+    draw.rectangle([x0 + 2 * w_inner // 3 + 4, stripe_y, x0 + w_inner, stripe_y + int(10*s)], fill=(138, 43, 226, 255))
 
     font_path = r"C:\Windows\Fonts\segoeuib.ttf"
-    f_header = ImageFont.truetype(font_path, int(34 * s))
-    f_title = ImageFont.truetype(font_path, int(58 * s))
+    f_header = ImageFont.truetype(font_path, int(30 * s))
     f_sub = ImageFont.truetype(font_path, int(30 * s))
+    f_title = ImageFont.truetype(font_path, int(46 * s))
+    f_eng = ImageFont.truetype(font_path, int(18 * s))
 
-    draw.text((size // 2, top_y + int(42 * s)), get_display("דנקל • הקו הירוק"), font=f_header, fill=(255, 255, 255, 255), anchor="mm")
-    draw.text((size // 2, top_y + int(130 * s)), get_display("תחנת רכבת קלה"), font=f_sub, fill=(180, 225, 255, 255), anchor="mm")
-    draw.text((size // 2, top_y + int(202 * s)), get_display("אבן גבירול"), font=f_title, fill=(255, 214, 10, 255), anchor="mm")
-    draw.text((size // 2, top_y + int(258 * s)), "IBN GABIROL • TLV LIGHT RAIL", font=ImageFont.truetype(font_path, int(20*s)), fill=(220, 230, 245, 255), anchor="mm")
+    draw.text((size // 2, top_y + int(40 * s)), get_display("דנקל • הקו האדום והירוק"), font=f_header, fill=(255, 255, 255, 255), anchor="mm")
+    draw.text((size // 2, top_y + int(118 * s)), get_display("תחנת רכבת קלה אבן גבירול"), font=f_sub, fill=(180, 225, 255, 255), anchor="mm")
+    draw.text((size // 2, top_y + int(192 * s)), get_display("דרום ת״א • פלורנטין"), font=f_title, fill=(255, 214, 10, 255), anchor="mm")
+    draw.text((size // 2, top_y + int(256 * s)), "LEVINSKY • FLORENTIN • IBN GABIROL", font=f_eng, fill=(225, 235, 248, 255), anchor="mm")
 
+    return img
+
+def make_florentin_graffiti(w=512, h=220, variant=1):
+    """South Tel Aviv / Florentin street art graffiti texture."""
+    img = Image.new("RGBA", (w, h), (28, 32, 46, 255))
+    draw = ImageDraw.Draw(img)
+    # Street-art spray paint blocks
+    colors = [(0, 158, 96, 255), (214, 40, 57, 255), (255, 183, 3, 255), (58, 134, 255, 255)]
+    for i, c in enumerate(colors):
+        x0 = i * (w // 4)
+        draw.rectangle([x0, 0, x0 + w // 4, h], fill=c)
+    draw.rounded_rectangle([16, 16, w - 16, h - 16], radius=24, fill=(18, 24, 42, 230), outline=(255, 214, 10, 255), width=5)
+
+    font_path = r"C:\Windows\Fonts\segoeuib.ttf"
+    f_big = ImageFont.truetype(font_path, 48)
+    f_small = ImageFont.truetype(font_path, 28)
+    if variant == 1:
+        draw.text((w // 2, 82), get_display("פלורנטין • דרום ת״א"), font=f_big, fill=(255, 214, 10, 255), anchor="mm")
+        draw.text((w // 2, 152), get_display("שוק לוינסקי • אלנבי"), font=f_small, fill=(160, 235, 200, 255), anchor="mm")
+    else:
+        draw.text((w // 2, 82), get_display("אבן גבירול • דנקל"), font=f_big, fill=(0, 225, 140, 255), anchor="mm")
+        draw.text((w // 2, 152), get_display("תחנה מרכזית • הקו האדום"), font=f_small, fill=(255, 190, 110, 255), anchor="mm")
     return img
 
 def make_tel_aviv_skybox(w=4, h=128):
@@ -68,7 +96,7 @@ def make_tel_aviv_skybox(w=4, h=128):
     return img
 
 def reskin_tel_aviv_fence(orig_img):
-    """Turn dark fence into yellow/amber Ibn Gabirol light-rail construction barrier."""
+    """Yellow/black South TLV & Ibn Gabirol light-rail construction barrier."""
     img = orig_img.convert("RGBA")
     w, h = img.size
     px = img.load()
@@ -78,7 +106,6 @@ def reskin_tel_aviv_fence(orig_img):
             if a < 10:
                 continue
             lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255.0
-            # Diagonal hazard stripe pattern (yellow & dark charcoal)
             if ((x + y) // 24) % 2 == 0:
                 px[x, y] = (int(220 + lum * 35), int(165 + lum * 45), int(15 + lum * 25), a)
             else:
@@ -86,17 +113,15 @@ def reskin_tel_aviv_fence(orig_img):
     return img
 
 def reskin_tel_aviv_inspector(orig_img):
-    """Turn red Santa Guard suit into Tel Aviv Municipal / Dankal Navy-Blue Inspector."""
+    """Tel Aviv Municipal / Dankal Navy-Blue Inspector."""
     img = orig_img.convert("RGBA")
     w, h = img.size
     px = img.load()
     for y in range(h):
         for x in range(w):
             r, g, b, a = px[x, y]
-            # Detect red coat/hat pixels
             if r > 110 and r > g * 1.6 and r > b * 1.6:
                 lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255.0
-                # Navy blue inspector uniform
                 px[x, y] = (int(18 + lum * 45), int(52 + lum * 75), int(115 + lum * 120), a)
     return img
 
@@ -111,7 +136,6 @@ def reskin_environment(orig_path, is_xmas=False):
             if a == 0:
                 continue
 
-            # 1. Top-right 8x8 swatch grid (train & building colors)
             if x >= w // 2 and y < h // 2:
                 cell_w = (w // 2) / 8.0
                 cx = int((x - w // 2) / cell_w)
@@ -124,33 +148,38 @@ def reskin_environment(orig_path, is_xmas=False):
                     # Dankal Emerald Green (Green Line - Ibn Gabirol)
                     px[x, y] = (int(10 + lum * 45), int(125 + lum * 125), int(75 + lum * 80), a)
                 elif cx in (4, 5):
-                    # Tel Aviv Bauhaus Cream / Warm Sandstone
-                    px[x, y] = (int(195 + lum * 55), int(185 + lum * 55), int(160 + lum * 55), a)
+                    # Dankal Red Line (South TLV / Allenby / Levinsky)
+                    px[x, y] = (int(150 + lum * 100), int(30 + lum * 45), int(40 + lum * 55), a)
                 else:
-                    # Sleek Dark Slate / Tinted Tram Windows
-                    v = int(42 + lum * 105)
-                    px[x, y] = (v, int(v * 1.05), int(min(255, v * 1.15)), a)
+                    # Florentin warm ochre/terracotta & slate
+                    px[x, y] = (int(145 + lum * 85), int(105 + lum * 75), int(75 + lum * 60), a)
 
-            # 2. Top-left ground/tracks: Tel Aviv sunny concrete & urban grey asphalt (remove blue/purple snow!)
             elif x < w // 4 and y < h // 2:
                 lum = int(0.299 * r + 0.587 * g + 0.114 * b)
-                # Warm Tel Aviv sidewalk/asphalt grey
                 px[x, y] = (min(255, int(lum * 1.02 + 18)), min(255, int(lum * 1.00 + 16)), min(255, int(lum * 0.94 + 10)), a)
 
-            # 3. Left-bottom wood/wall panels -> Tel Aviv Bauhaus white-cream plaster
             elif x < w // 2 and h // 2 <= y < int(h * 0.87):
+                # South TLV Florentin warm sandstone/terracotta plaster
                 lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255.0
-                px[x, y] = (int(195 + lum * 55), int(186 + lum * 55), int(165 + lum * 50), a)
+                px[x, y] = (int(185 + lum * 65), int(148 + lum * 65), int(112 + lum * 60), a)
 
-            # 4. In SubwayCityXmas, replace colorful Christmas string lights (x>=w//2, 256..330) with warm Tel Aviv streetlights
             elif is_xmas and x >= w // 2 and int(h * 0.49) <= y <= int(h * 0.65):
                 lum = int(0.299 * r + 0.587 * g + 0.114 * b)
                 px[x, y] = (min(255, int(lum * 1.15)), min(255, int(lum * 1.05)), int(lum * 0.75), a)
 
     return img
 
-if __name__ == "__main__":
-    sign_512 = make_station_sign(512)
-    sign_512.save(os.path.join(OUT_DIR, "station_sign_512.png"))
-    make_tel_aviv_skybox().save(os.path.join(OUT_DIR, "tel_aviv_skybox.png"))
-    print("Preview textures updated.")
+def badge_app_icon(icon_bytes):
+    import io
+    img = Image.open(io.BytesIO(icon_bytes)).convert("RGBA")
+    w, h = img.size
+    draw = ImageDraw.Draw(img)
+    # Green Dankal corner pill with "TLV"
+    bw, bh = int(w * 0.52), int(h * 0.24)
+    draw.rounded_rectangle([w - bw - 4, h - bh - 4, w - 4, h - 4], radius=max(4, bh // 3), fill=(0, 158, 96, 245), outline=(255, 255, 255, 255), width=max(1, w // 48))
+    font_path = r"C:\Windows\Fonts\segoeuib.ttf"
+    f = ImageFont.truetype(font_path, max(8, int(bh * 0.68)))
+    draw.text((w - bw // 2 - 4, h - bh // 2 - 4), "TLV", font=f, fill=(255, 214, 10, 255), anchor="mm")
+    buf = io.BytesIO()
+    img.save(buf, format="PNG")
+    return buf.getvalue()
