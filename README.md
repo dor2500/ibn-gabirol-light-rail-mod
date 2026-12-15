@@ -2,7 +2,13 @@
 
 מוד מותאם אישית למשחק **Subway Surfers (גרסה 3.73.0)** בהשראת **הרכבת הקלה בתל אביב (דנקל – הקו הירוק, תחנת אבן גבירול)**.
 
-## תמונות לפני ואחרי (Before & After)
+## תמונות מתוך המשחק עצמו (In-Game Screenshots)
+
+| מסך הפתיחה – תחנת אבן גבירול | ריצה בין רכבות הקו הירוק (דנקל) |
+| :---: | :---: |
+| ![In-Game Station Sign](images/ingame_station_sign.png) | ![In-Game Dankal Run](images/ingame_dankal_run.png) |
+
+## תמונות לפני ואחרי (Textures Before & After)
 
 ### שלט התחנה בפתיחת המשחק
 | לפני (מקורי) | אחרי (תחנת אבן גבירול – דנקל) |
