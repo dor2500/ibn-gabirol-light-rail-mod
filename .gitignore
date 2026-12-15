@@ -1,0 +1,8 @@
+*.apk
+*.apkm
+*.jks
+*.keystore
+__pycache__/
+*.pyc
+textures/
+mod_textures/
